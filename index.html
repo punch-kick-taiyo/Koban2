@@ -1,79 +1,308 @@
 <!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>香盤表</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>香盤表｜取り返しのつかないこと</title>
   <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
-      background: #111;
-      color: #eee;
-      margin: 0;
-      padding: 16px;
+    :root{
+      --ink:#111;
+      --muted:#555;
+      --line:#d9d9d9;
+      --bg:#fafafa;
     }
-    h1 {
-      font-size: 20px;
-      margin-bottom: 8px;
+    body{
+      margin:0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif;
+      background:var(--bg);
+      color:var(--ink);
     }
-    .day {
-      border: 1px solid #333;
-      border-radius: 8px;
-      padding: 12px;
-      margin-bottom: 16px;
-      background: #1a1a1a;
+    .wrap{
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 18px;
     }
-    table {
-      width: 100%;
+    header{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:baseline;
+      justify-content:space-between;
+      margin-bottom: 12px;
+    }
+    h1{
+      font-size: 18px;
+      margin:0;
+      letter-spacing:.03em;
+    }
+    .subtitle{
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .tabs{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin: 10px 0 14px;
+    }
+    .tab{
+      border:1px solid var(--line);
+      background:#fff;
+      padding:10px 12px;
+      border-radius:10px;
+      cursor:pointer;
+      font-size:13px;
+    }
+    .tab[aria-selected="true"]{
+      border-color:#999;
+      box-shadow: 0 6px 14px rgba(0,0,0,.08);
+    }
+    .btns{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin: 0 0 14px;
+    }
+    button{
+      border:1px solid var(--line);
+      background:#fff;
+      padding:10px 12px;
+      border-radius:10px;
+      cursor:pointer;
+      font-size:13px;
+    }
+    .sheet{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding: 14px;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:12px;
+    }
+    @media (min-width: 760px){
+      .grid{ grid-template-columns: 1fr 1fr; }
+    }
+    .box{
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:12px;
+    }
+    .box h2{
+      margin:0 0 10px;
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing:.04em;
+    }
+    .kv{
+      display:grid;
+      grid-template-columns: 140px 1fr;
+      gap: 8px 10px;
+      font-size: 13px;
+    }
+    .k{ color: var(--muted); }
+    .v{ color: var(--ink); }
+    table{
+      width:100%;
       border-collapse: collapse;
-      font-size: 14px;
+      font-size: 13px;
     }
-    th, td {
-      border-bottom: 1px solid #333;
-      padding: 6px;
-      text-align: left;
+    th, td{
+      border-bottom:1px solid var(--line);
+      padding:10px 8px;
+      vertical-align: top;
     }
-    th {
-      color: #aaa;
+    th{
+      text-align:left;
+      color: var(--muted);
+      font-weight:600;
+      background: #fcfcfc;
+    }
+    .time{
+      white-space:nowrap;
+      font-weight:700;
+    }
+    .note{
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-top: 10px;
+    }
+
+    /* 印刷用 */
+    @media print{
+      body{ background:#fff; }
+      .tabs,.btns{ display:none !important; }
+      .wrap{ max-width: none; padding: 0; }
+      .sheet{ border:none; border-radius:0; padding:0; }
+      .box{ break-inside: avoid; }
+      a{ color: inherit; text-decoration:none; }
     }
   </style>
 </head>
 <body>
+  <div class="wrap">
+    <header>
+      <h1>香盤表｜『取り返しのつかないこと』</h1>
+      <div class="subtitle">大塚公園／集合：多摩センター駅 10:00（スタッフ無記名）</div>
+    </header>
 
-<h1>短編映画 香盤表</h1>
+    <div class="tabs" id="tabs"></div>
 
-<div class="day">
-  <h2>2025年12月18日（木）</h2>
-  <p>
-    集合：10:00 / 多摩センター駅<br>
-    撮影場所：大塚公園<br>
-    撮影シーン：3・4・5（必ず取り切る）
-  </p>
-  <table>
-    <tr><th>時間</th><th>内容</th></tr>
-    <tr><td>10:45</td><td>シーン3（カット1〜8）</td></tr>
-    <tr><td>13:00</td><td>休憩（1時間）</td></tr>
-    <tr><td>14:00</td><td>シーン4（カット1〜4）</td></tr>
-    <tr><td>15:00</td><td>シーン5（カット1〜5）</td></tr>
-  </table>
-</div>
+    <div class="btns">
+      <button type="button" onclick="window.print()">印刷 / PDF保存</button>
+      <button type="button" onclick="copyShareUrl()">共有URLをコピー（Pages想定）</button>
+    </div>
 
-<div class="day">
-  <h2>2025年12月23日（火）</h2>
-  <p>
-    集合：10:00 / 多摩センター駅<br>
-    撮影場所：大塚公園<br>
-    撮影シーン：1・2・6・7（必ず取り切る）
-  </p>
-  <table>
-    <tr><th>時間</th><th>内容</th></tr>
-    <tr><td>10:45</td><td>シーン1（カット1〜3）</td></tr>
-    <tr><td>11:30</td><td>シーン2（カット1〜3）</td></tr>
-    <tr><td>12:40</td><td>休憩（1時間）</td></tr>
-    <tr><td>13:40</td><td>シーン6（カット1〜4）</td></tr>
-    <tr><td>14:40</td><td>シーン7（カット1〜3）</td></tr>
-  </table>
-</div>
+    <section class="sheet">
+      <div class="grid">
+        <div class="box">
+          <h2>基本情報</h2>
+          <div class="kv" id="basic"></div>
+        </div>
 
+        <div class="box">
+          <h2>当日条件</h2>
+          <div class="kv" id="rules"></div>
+        </div>
+      </div>
+
+      <div class="box" style="margin-top:12px;">
+        <h2>当日スケジュール（香盤）</h2>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:110px;">時間</th>
+              <th>内容</th>
+            </tr>
+          </thead>
+          <tbody id="timeline"></tbody>
+        </table>
+        <div class="note" id="notes"></div>
+      </div>
+    </section>
+
+    <div class="note">※GitHub Pagesで表示する場合は、リポジトリ直下に <b>index.html</b> として置いてください。</div>
+  </div>
+
+  <script>
+    const PROJECT = {
+      title: "取り返しのつかないこと",
+      place: "大塚公園",
+      meet: "多摩センター駅",
+      meetTime: "10:00",
+      end: "15:00〜16:00",
+      break: "昼過ぎに1時間",
+      staff: "無記名",
+      days: [
+        {
+          key: "2025-12-18",
+          label: "2025/12/18（木）",
+          must: "シーン3・4・5（必ず取り切る）",
+          schedule: [
+            ["10:00", "集合／点呼／当日共有（多摩センター駅）"],
+            ["10:10", "移動（多摩センター駅 → 大塚公園）"],
+            ["10:30", "機材準備／段取り"],
+            ["10:45", "シーン3（全8カット）"],
+            ["12:45", "シーン3 撮り直し／保険"],
+            ["13:00", "休憩（約60分）"],
+            ["14:00", "シーン4（全4カット）"],
+            ["15:00", "シーン5（全5カット）"],
+            ["16:00", "撮影終了目標／撤収・原状復帰"]
+          ],
+          notes: "当日の進行により、撮影順が前後する可能性があります。周囲への配慮を優先し、撮影後は原状復帰を徹底してください。"
+        },
+        {
+          key: "2025-12-23",
+          label: "2025/12/23（火）",
+          must: "シーン1・2・6・7（必ず取り切る）",
+          schedule: [
+            ["10:00", "集合／点呼／当日共有（多摩センター駅）"],
+            ["10:10", "移動（多摩センター駅 → 大塚公園）"],
+            ["10:30", "機材準備／段取り"],
+            ["10:45", "シーン1（全3カット）"],
+            ["11:30", "シーン2（全3カット）"],
+            ["12:20", "午前分 撮り直し／保険"],
+            ["12:40", "休憩（約60分）"],
+            ["13:40", "シーン6（全4カット）"],
+            ["14:40", "シーン7（全3カット）"],
+            ["15:30", "午後分 撮り直し／保険"],
+            ["16:00", "撮影終了／撤収・原状復帰"]
+          ],
+          notes: "当日の進行により、撮影順が前後する可能性があります。周囲への配慮を優先し、撮影後は原状復帰を徹底してください。"
+        }
+      ]
+    };
+
+    let active = PROJECT.days[0].key;
+
+    const el = (id)=>document.getElementById(id);
+
+    function renderTabs(){
+      const tabs = el("tabs");
+      tabs.innerHTML = "";
+      PROJECT.days.forEach(d=>{
+        const b = document.createElement("button");
+        b.className = "tab";
+        b.type = "button";
+        b.setAttribute("aria-selected", d.key===active ? "true":"false");
+        b.textContent = d.label;
+        b.onclick = ()=>{ active = d.key; render(); };
+        tabs.appendChild(b);
+      });
+    }
+
+    function renderKV(target, rows){
+      target.innerHTML = "";
+      rows.forEach(([k,v])=>{
+        const dk = document.createElement("div"); dk.className="k"; dk.textContent=k;
+        const dv = document.createElement("div"); dv.className="v"; dv.textContent=v;
+        target.appendChild(dk); target.appendChild(dv);
+      });
+    }
+
+    function render(){
+      const day = PROJECT.days.find(d=>d.key===active);
+
+      renderTabs();
+
+      renderKV(el("basic"), [
+        ["作品名", `『${PROJECT.title}』`],
+        ["撮影日", day.label],
+        ["撮影場所", PROJECT.place],
+        ["スタッフ", PROJECT.staff]
+      ]);
+
+      renderKV(el("rules"), [
+        ["集合", `${PROJECT.meet} ${PROJECT.meetTime}`],
+        ["終了目標", PROJECT.end],
+        ["休憩", PROJECT.break],
+        ["当日マスト", day.must]
+      ]);
+
+      const tb = el("timeline");
+      tb.innerHTML = "";
+      day.schedule.forEach(([t, what])=>{
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td class="time">${t}</td><td>${what}</td>`;
+        tb.appendChild(tr);
+      });
+
+      el("notes").textContent = day.notes;
+    }
+
+    function copyShareUrl(){
+      // GitHub Pages での想定URL（あなたの環境だと repo名で変わる）
+      // ここは「コピーできたら便利」程度のボタンです。
+      const guess = window.location.href;
+      navigator.clipboard.writeText(guess)
+        .then(()=>alert("現在開いているURLをコピーしました"))
+        .catch(()=>alert("コピーできませんでした（ブラウザ権限をご確認ください）"));
+    }
+
+    render();
+  </script>
 </body>
 </html>
