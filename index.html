@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>香盤表（カット割り・確定版）</title>
+  <style>
+    :root{--bg:#0b0c10;--card:#11131a;--ink:#e8eaf0;--muted:#a9afbf;--line:#23283a;--accent:#7aa7ff;}
+    body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic","Meiryo",sans-serif;background:var(--bg);color:var(--ink);}
+    header{padding:18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(11,12,16,.94);backdrop-filter:blur(6px);z-index:5;}
+    h1{margin:0 0 10px;font-size:16px;letter-spacing:.03em;}
+    .sub{display:flex;gap:8px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:12px;}
+    .pill{border:1px solid var(--line);padding:4px 10px;border-radius:999px;}
+    .wrap{max-width:1100px;margin:0 auto;padding:14px 18px 32px;}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0;}
+    .tab{background:#141826;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font-size:13px;}
+    .tab[aria-selected="true"]{border-color:#2f3a60;box-shadow:0 8px 20px rgba(0,0,0,.25);}
+    .grid{display:grid;grid-template-columns:1fr;gap:12px;}
+    @media(min-width:920px){.grid{grid-template-columns:1.1fr .9fr;}}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 12px 30px rgba(0,0,0,.25);}
+    .card h2{margin:0 0 10px;font-size:13px;letter-spacing:.05em;}
+    .kv{display:grid;grid-template-columns:120px 1fr;gap:8px 10px;font-size:13px;}
+    .k{color:var(--muted);} .v{color:var(--ink);}
+    table{width:100%;border-collapse:collapse;}
+    th,td{border-bottom:1px solid var(--line);padding:10px 8px;vertical-align:top;font-size:13px;}
+    th{text-align:left;color:var(--muted);font-weight:650;position:sticky;top:112px;background:rgba(17,19,26,.96);backdrop-filter:blur(6px);}
+    .time{color:var(--accent);font-weight:800;white-space:nowrap;}
+    .note{color:var(--muted);font-size:12px;line-height:1.6;}
+    .tag{display:inline-block;border:1px solid var(--line);padding:2px 8px;border-radius:999px;font-size:12px;color:var(--muted);margin-right:6px;margin-top:4px;}
+    .btnbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+    button{background:#141826;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font-size:13px;}
+    button:hover{border-color:#2f3a60;}
+    footer{padding:18px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);}
+    @media print{
+      header{position:static;background:#fff;color:#000;border:none;}
+      body{background:#fff;color:#000;}
+      .card{box-shadow:none;border:1px solid #ddd;}
+      th{position:static;background:#fff;}
+      .pill,.tag{border:1px solid #ddd;color:#333;}
+      .time{color:#000;}
+      .btnbar,.tabs{display:none !important;}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1 id="title">香盤表（カット割り）</h1>
+  <div class="sub" id="subtitle"></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="btnbar">
+    <button onclick="window.print()">印刷 / PDF保存</button>
+    <button onclick="copyText()">テキスト要約をコピー</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="grid">
+    <section class="card">
+      <h2>基本情報（当日）</h2>
+      <div class="kv" id="basic"></div>
+      <p class="note" id="dayNote"></p>
+    </section>
+
+    <section class="card">
+      <h2>撮影シーン（当日）</h2>
+      <div id="sceneTags"></div>
+      <p class="note" id="timelineNote"></p>
+    </section>
+
+    <section class="card" style="grid-column:1/-1;">
+      <h2>当日スケジュール（香盤）</h2>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:120px;">時間</th>
+            <th style="width:120px;">区分</th>
+            <th>内容</th>
+            <th style="width:190px;">場所</th>
+            <th>メモ</th>
+          </tr>
+        </thead>
+        <tbody id="timeline"></tbody>
+      </table>
+      <p class="note">※カット時間は「段取り＋本番」込みの目安（概ね1カット=約15分）。</p>
+    </section>
+  </div>
+</div>
+
+<footer><span id="foot"></span></footer>
+
+<script>
+const DATA = {
+  project: { title:"短編映画（仮）", version:"v1.2", createdBy:"制作：中澤" },
+  shared: {
+    撮影場所:"大塚公園",
+    集合場所:"多摩センター駅",
+    集合時間:"10:00",
+    終了目標:"15:00〜16:00",
+    休憩:"昼過ぎに1時間",
+    運用:"撮影時間はカット割（段取り＋本番込みの目安）"
+  },
+  days: [
+    {
+      key:"2025-12-18",
+      label:"2025/12/18（木）",
+      scenes:[3,4,5],
+      scenesPriorityNote:"この日はシーン3・4・5を必ず取り切る。",
+      timelineNote:"午前にシーン3、午後にシーン4→シーン5。休憩は13:00–14:00固定。",
+      timeline:[
+        { time:"10:00–10:10", kind:"共通", what:"集合（点呼・当日共有）", where:"多摩センター駅", memo:"" },
+        { time:"10:10–10:30", kind:"共通", what:"移動", where:"多摩センター駅→大塚公園", memo:"" },
+        { time:"10:30–10:45", kind:"共通", what:"ベース設営（最低限）", where:"大塚公園", memo:"" },
+
+        { time:"10:45–11:00", kind:"S3-C1", what:"シーン3 カット1", where:"大塚公園", memo:"" },
+        { time:"11:00–11:15", kind:"S3-C2", what:"シーン3 カット2", where:"大塚公園", memo:"" },
+        { time:"11:15–11:30", kind:"S3-C3", what:"シーン3 カット3", where:"大塚公園", memo:"" },
+        { time:"11:30–11:45", kind:"S3-C4", what:"シーン3 カット4", where:"大塚公園", memo:"" },
+        { time:"11:45–12:00", kind:"S3-C5", what:"シーン3 カット5", where:"大塚公園", memo:"" },
+        { time:"12:00–12:15", kind:"S3-C6", what:"シーン3 カット6", where:"大塚公園", memo:"" },
+        { time:"12:15–12:30", kind:"S3-C7", what:"シーン3 カット7", where:"大塚公園", memo:"" },
+        { time:"12:30–12:45", kind:"S3-C8", what:"シーン3 カット8", where:"大塚公園", memo:"" },
+
+        { time:"12:45–13:00", kind:"予備", what:"微修正/保険（シーン3）", where:"大塚公園", memo:"" },
+        { time:"13:00–14:00", kind:"休憩", what:"休憩（1時間）", where:"近隣/公園周辺", memo:"ログ/バックアップ推奨" },
+
+        { time:"14:00–14:15", kind:"S4-C1", what:"シーン4 カット1", where:"大塚公園", memo:"" },
+        { time:"14:15–14:30", kind:"S4-C2", what:"シーン4 カット2", where:"大塚公園", memo:"" },
+        { time:"14:30–14:45", kind:"S4-C3", what:"シーン4 カット3", where:"大塚公園", memo:"" },
+        { time:"14:45–15:00", kind:"S4-C4", what:"シーン4 カット4", where:"大塚公園", memo:"" },
+
+        { time:"15:00–15:15", kind:"S5-C1", what:"シーン5 カット1", where:"大塚公園", memo:"" },
+        { time:"15:15–15:30", kind:"S5-C2", what:"シーン5 カット2", where:"大塚公園", memo:"" },
+        { time:"15:30–15:45", kind:"S5-C3", what:"シーン5 カット3", where:"大塚公園", memo:"" },
+        { time:"15:45–16:00", kind:"S5-C4", what:"シーン5 カット4", where:"大塚公園", memo:"" },
+        { time:"16:00–16:15", kind:"S5-C5", what:"シーン5 カット5", where:"大塚公園", memo:"※終了が16時上限なら、撤収を前倒しして調整" },
+
+        { time:"16:15–16:30", kind:"撤収", what:"撤収・原状復帰", where:"大塚公園", memo:"" }
+      ]
+    },
+
+    {
+      key:"2025-12-23",
+      label:"2025/12/23（火）",
+      scenes:[1,2,6,7],
+      scenesPriorityNote:"この日はシーン1・2・6・7を必ず取り切る。",
+      timelineNote:"午前：S1→S2。休憩後：S6→S7。最後に撤収。",
+      timeline:[
+        { time:"10:00–10:10", kind:"共通", what:"集合（点呼・当日共有）", where:"多摩センター駅", memo:"" },
+        { time:"10:10–10:30", kind:"共通", what:"移動", where:"多摩センター駅→大塚公園", memo:"" },
+        { time:"10:30–10:45", kind:"共通", what:"ベース設営（最低限）", where:"大塚公園", memo:"" },
+
+        { time:"10:45–11:00", kind:"S1-C1", what:"シーン1 カット1", where:"大塚公園", memo:"" },
+        { time:"11:00–11:15", kind:"S1-C2", what:"シーン1 カット2", where:"大塚公園", memo:"" },
+        { time:"11:15–11:30", kind:"S1-C3", what:"シーン1 カット3", where:"大塚公園", memo:"" },
+
+        { time:"11:30–11:45", kind:"S2-C1", what:"シーン2 カット1", where:"大塚公園", memo:"" },
+        { time:"11:45–12:00", kind:"S2-C2", what:"シーン2 カット2", where:"大塚公園", memo:"" },
+        { time:"12:00–12:15", kind:"S2-C3", what:"シーン2 カット3", where:"大塚公園", memo:"" },
+
+        { time:"12:15–12:40", kind:"予備", what:"午前の撮り直し/保険", where:"大塚公園", memo:"" },
+        { time:"12:40–13:40", kind:"休憩", what:"休憩（1時間）", where:"近隣/公園周辺", memo:"" },
+
+        { time:"13:40–13:55", kind:"S6-C1", what:"シーン6 カット1", where:"大塚公園", memo:"" },
+        { time:"13:55–14:10", kind:"S6-C2", what:"シーン6 カット2", where:"大塚公園", memo:"" },
+        { time:"14:10–14:25", kind:"S6-C3", what:"シーン6 カット3", where:"大塚公園", memo:"" },
+        { time:"14:25–14:40", kind:"S6-C4", what:"シーン6 カット4", where:"大塚公園", memo:"" },
+
+        { time:"14:40–14:55", kind:"S7-C1", what:"シーン7 カット1", where:"大塚公園", memo:"" },
+        { time:"14:55–15:10", kind:"S7-C2", what:"シーン7 カット2", where:"大塚公園", memo:"" },
+        { time:"15:10–15:25", kind:"S7-C3", what:"シーン7 カット3", where:"大塚公園", memo:"" },
+
+        { time:"15:25–15:45", kind:"予備", what:"午後の撮り直し/保険", where:"大塚公園", memo:"" },
+        { time:"15:45–16:00", kind:"撤収", what:"撤収・原状復帰", where:"大塚公園", memo:"" }
+      ]
+    }
+  ]
+};
+
+let activeDayKey = DATA.days[0].key;
+const el = (id)=>document.getElementById(id);
+function escapeHtml(str){return String(str).replace(/[&<>"']/g,m=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));}
+function pill(text){ const s=document.createElement("span"); s.className="pill"; s.textContent=text; return s; }
+function row(k,v){
+  const frag=document.createDocumentFragment();
+  const dk=document.createElement("div"); dk.className="k"; dk.textContent=k;
+  const dv=document.createElement("div"); dv.className="v"; dv.textContent=v;
+  frag.append(dk,dv); return frag;
+}
+function renderTabs(){
+  const tabs = el("tabs"); tabs.innerHTML="";
+  DATA.days.forEach(d=>{
+    const b=document.createElement("button");
+    b.className="tab"; b.type="button";
+    b.setAttribute("aria-selected", d.key===activeDayKey ? "true":"false");
+    b.textContent = d.label;
+    b.onclick=()=>{ activeDayKey=d.key; render(); };
+    tabs.append(b);
+  });
+}
+function render(){
+  const day = DATA.days.find(d=>d.key===activeDayKey);
+
+  el("title").textContent = `${DATA.project.title} 香盤表（カット割り）`;
+  const sub = el("subtitle"); sub.innerHTML="";
+  sub.append(pill(day.label));
+  sub.append(pill(`集合 ${DATA.shared.集合時間} @${DATA.shared.集合場所}`));
+  sub.append(pill(`場所 ${DATA.shared.撮影場所}`));
+  sub.append(pill(`終了目標 ${DATA.shared.終了目標}`));
+  sub.append(pill(`版 ${DATA.project.version}`));
+  sub.append(pill(DATA.project.createdBy));
+
+  const basic = el("basic"); basic.innerHTML="";
+  Object.entries(DATA.shared).forEach(([k,v])=>basic.append(row(k,v)));
+  el("dayNote").textContent = day.scenesPriorityNote;
+
+  const tags = el("sceneTags"); tags.innerHTML="";
+  day.scenes.forEach(n=>{
+    const s=document.createElement("span");
+    s.className="tag";
+    s.textContent = `シーン${n}`;
+    tags.append(s);
+  });
+  el("timelineNote").textContent = day.timelineNote;
+
+  const tbody = el("timeline"); tbody.innerHTML="";
+  day.timeline.forEach(item=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML = `
+      <td class="time">${escapeHtml(item.time)}</td>
+      <td>${escapeHtml(item.kind||"")}</td>
+      <td>${escapeHtml(item.what)}</td>
+      <td>${escapeHtml(item.where)}</td>
+      <td class="note">${escapeHtml(item.memo||"")}</td>
+    `;
+    tbody.append(tr);
+  });
+
+  renderTabs();
+  el("foot").textContent = `生成日時：${new Date().toLocaleString()} / 1ファイル運用OK`;
+}
+function copyText(){
+  const day = DATA.days.find(d=>d.key===activeDayKey);
+  const lines=[];
+  lines.push(`${DATA.project.title} 香盤表（カット割り）`);
+  lines.push(`◆ ${day.label}`);
+  lines.push(`集合：${DATA.shared.集合時間} @ ${DATA.shared.集合場所}`);
+  lines.push(`撮影：${DATA.shared.撮影場所} / 終了目標：${DATA.shared.終了目標}`);
+  lines.push(`撮影シーン：${day.scenes.map(n=>`#${n}`).join(", ")}`);
+  lines.push("");
+  lines.push("■タイムライン");
+  day.timeline.forEach(t=>lines.push(`- ${t.time} [${t.kind}] ${t.what} @${t.where} ${t.memo||""}`));
+  navigator.clipboard.writeText(lines.join("\n"))
+    .then(()=>alert("コピーしました"))
+    .catch(()=>alert("コピーできませんでした（ブラウザの権限をご確認ください）"));
+}
+render();
+</script>
+</body>
+</html>
